@@ -1,0 +1,29 @@
+services:
+  dolphin:
+    image: ollama/ollama
+    container_name: dolphin
+    restart: unless-stopped
+    volumes:
+      - ./ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  bot:
+    build: ./bot
+    container_name: dolphin-bot
+    restart: unless-stopped
+    depends_on:
+      - dolphin
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_URL=http://dolphin:11434
+      - OLLAMA_MODEL=dolphin-llama3:8b
+      - THINKING_MSG=${THINKING_MSG:-Thinking...}
