@@ -25,5 +25,5 @@ services:
       - .env
     environment:
       - OLLAMA_URL=http://dolphin:11434
-      - OLLAMA_MODEL=dolphin-llama3:8b
+      - OLLAMA_MODEL=dolphin-unleashed
       - THINKING_MSG=${THINKING_MSG:-Thinking...}

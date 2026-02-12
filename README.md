@@ -15,8 +15,11 @@ cp .env.example .env
 # Start Ollama
 docker compose up -d dolphin
 
-# Pull the model (first time only, ~4.7GB)
+# Pull the base model (first time only, ~4.7GB)
 docker exec dolphin ollama pull dolphin-llama3:8b
+
+# Create the custom model from Modelfile
+docker exec dolphin sh -c 'cat /dev/stdin | ollama create dolphin-unleashed -f -' < Modelfile
 
 # Start the bot
 docker compose up -d bot
