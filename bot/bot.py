@@ -4,36 +4,39 @@ import requests
 from telegram import Update
 from telegram.ext import Application, MessageHandler, CommandHandler, filters
 
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://ollama:11434")
-MODEL = os.environ.get("OLLAMA_MODEL", "dolphin-llama3:8b")
+FUNKYBOY_URL = os.environ["FUNKYBOY_URL"]
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 LOG_CHAT_ID = os.environ.get("LOG_CHAT_ID")
 THINKING_MSG = os.environ.get("THINKING_MSG", "Thinking...")
+PREFIX = os.environ.get("PREFIX", "/alpacino")
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
-def ask_ollama(prompt):
+def ask_funkyboy(prompt):
     try:
-        r = requests.post(f"{OLLAMA_URL}/api/generate", json={
-            "model": MODEL,
+        r = requests.post(f"{FUNKYBOY_URL}/generate", json={
             "prompt": prompt,
-            "stream": False
         }, timeout=120)
         return r.json().get("response", "No response.")
     except Exception as e:
-        log.error(f"Ollama error: {e}")
+        log.error(f"Funkyboy error: {e}")
         return "Sorry, brain is offline."
 
 async def handle_message(update: Update, context):
     user = update.effective_user
     msg = update.message.text
-    chat_id = update.effective_chat.id
 
-    log.info(f"[{user.username or user.first_name}] {msg}")
+    if not msg.startswith(PREFIX):
+        return
+    text = msg[len(PREFIX):].strip()
+    if not text:
+        return
+
+    log.info(f"[{user.username or user.first_name}] {text}")
 
     thinking_msg = await update.message.reply_text(THINKING_MSG)
-    reply = ask_ollama(msg)
+    reply = ask_funkyboy(text) or "No response."
     await thinking_msg.edit_text(reply)
 
     if LOG_CHAT_ID:
@@ -57,7 +60,7 @@ def main():
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("chatid", get_chat_id))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.add_handler(MessageHandler(filters.TEXT, handle_message))
     log.info("Bot started")
     app.run_polling()
 

@@ -1,6 +1,6 @@
-# Dolphin Telegram Bot
+# Funkyboy Telegram
 
-Uncensored Telegram chatbot powered by Dolphin LLama3 8B running locally via Ollama + GPU.
+Telegram chatbot that connects to a Funkyboy AI backend.
 
 ## Setup
 
@@ -12,23 +12,14 @@ cp .env.example .env
 ## Commands
 
 ```bash
-# Start Ollama
-docker compose up -d dolphin
+# Start (requires funkyboy-local-model running first)
+docker compose up -d --build
 
-# Pull the base model (first time only, ~4.7GB)
-docker exec dolphin ollama pull dolphin-llama3:8b
-
-# Create the custom model from Modelfile
-docker exec dolphin sh -c 'cat /dev/stdin | ollama create dolphin-unleashed -f -' < Modelfile
-
-# Start the bot
-docker compose up -d bot
-
-# Stop everything
+# Stop
 docker compose down
 
 # Logs
-docker logs -f dolphin-bot
+docker logs -f funkyboy-telegram
 
 # Rebuild after code changes
 docker compose up -d --build bot
@@ -36,15 +27,18 @@ docker compose up -d --build bot
 
 ## Telegram Commands
 
-| Command   | Description              |
-|-----------|--------------------------|
-| `/start`  | Welcome message          |
-| `/chatid` | Get current chat's ID    |
+| Command | Description |
+|---|---|
+| `/start` | Welcome message |
+| `/chatid` | Get current chat's ID |
 
 ## Environment Variables
 
-| Variable       | Required | Description                  |
-|----------------|----------|------------------------------|
-| `BOT_TOKEN`    | Yes      | Telegram bot token           |
-| `LOG_CHAT_ID`  | No       | Chat ID for message logging  |
-| `THINKING_MSG` | No       | Loading message (default: "Thinking...") |
+| Variable | Required | Description |
+|---|---|---|
+| `BOT_TOKEN` | Yes | Telegram bot token |
+| `LOG_CHAT_ID` | No | Chat ID for message logging |
+| `THINKING_MSG` | No | Loading message (default: "Thinking...") |
+| `FUNKYBOY_LOCAL_MODEL_HOST` | No | Funkyboy instance name (default: funkyboy-local-model) |
+| `FUNKYBOY_LOCAL_MODEL_PORT` | No | Funkyboy API port (default: 8080) |
+| `PREFIX` | No | Required prefix on all messages (default: `/alpacino`) |
