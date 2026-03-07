@@ -1,15 +1,15 @@
 services:
   bot:
-    build: ./bot
+    build: .
     container_name: funkyboy-telegram
-    restart: unless-stopped
+    restart: "no"
     env_file:
       - .env
     environment:
-      - FUNKYBOY_URL=http://${FUNKYBOY_LOCAL_MODEL_HOST:-funkyboy-local-model}:${FUNKYBOY_LOCAL_MODEL_PORT:-8080}
+      - FUNKYBOY_URL=http://funkyboy-llm:8090
       - THINKING_MSG=${THINKING_MSG:-Thinking...}
 
 networks:
   default:
-    name: ${FUNKYBOY_LOCAL_MODEL_HOST:-funkyboy-local-model}-net
+    name: funkyboy-llm-net
     external: true
